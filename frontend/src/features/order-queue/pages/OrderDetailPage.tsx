@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertTriangle, Banknote, FileText } from 'lucide-react';
+import { AlertTriangle, Banknote, Camera, FileText } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { PATHS } from '@/app/routes';
@@ -17,6 +17,7 @@ import { OrderDeliveryInfo } from '@/features/orders/components/OrderDeliveryInf
 import { deliveryInfoFromOrder } from '@/features/orders/components/deliveryInfo';
 import { useChangeOrderStatus, useOrder } from '../hooks/useOrders';
 import { advanceLabel, cancelTarget, nextAdvanceStatus, STATUS_LABEL, timeLabel, whereLabel } from '../status';
+import { VisionCheckModal } from '../components/VisionCheckModal';
 
 const PAYMENT_LABEL = { Unpaid: 'Chưa thanh toán', Paid: 'Đã thanh toán', Partially_Refunded: 'Hoàn tiền một phần', Refunded: 'Đã hoàn tiền' } as const;
 
@@ -63,6 +64,7 @@ function OrderDetailView({ order, refetchOrder }: { order: OrderDetail; refetchO
   const [reason, setReason] = useState('');
   const [codModalOpen, setCodModalOpen] = useState(false);
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
+  const [visionOpen, setVisionOpen] = useState(false);
 
   // Lấy ca thu ngân hiện tại để xác nhận COD
   const shiftQuery = useCurrentCashierShift();
@@ -228,6 +230,17 @@ function OrderDetailView({ order, refetchOrder }: { order: OrderDetail; refetchO
           )}
 
           <div className="mt-5 space-y-2.5 border-t border-gray-100 pt-4">
+            {workRole === 'barista' && order.status === 'Preparing' && (
+              <Button
+                fullWidth
+                variant="ai"
+                leftIcon={<Camera className="size-4" aria-hidden />}
+                onClick={() => setVisionOpen(true)}
+              >
+                Kiểm tra bằng camera
+              </Button>
+            )}
+
             {isPaymentPending && (
               <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-caption text-amber-900">
                 <div className="flex items-center gap-1.5 font-semibold text-amber-800">
@@ -276,6 +289,26 @@ function OrderDetailView({ order, refetchOrder }: { order: OrderDetail; refetchO
           </div>
         </aside>
       </div>
+
+      {workRole === 'barista' && (
+        <VisionCheckModal
+          open={visionOpen}
+          order={order}
+          onClose={() => setVisionOpen(false)}
+          onOrderReload={refetchOrder}
+          onPassConfirmed={() => {
+            mutation.mutate(
+              { to: 'Ready', version: order.version },
+              {
+                onSuccess: () => {
+                  setVisionOpen(false);
+                  toast.success('Đã xác nhận ly đúng món và chuyển đơn sang Ready.');
+                },
+              },
+            );
+          }}
+        />
+      )}
 
       <Modal
         open={codModalOpen}

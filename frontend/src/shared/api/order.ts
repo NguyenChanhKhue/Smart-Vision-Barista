@@ -247,6 +247,35 @@ export const changeOrderStatus = async (id: number, input: ChangeOrderStatusInpu
   ));
 };
 
+export type VisionCheckMode = 'preview' | 'auto';
+export type VisionCheckResult = 'pass' | 'wrong_drink' | 'retake';
+
+export interface VisionCheckResponse {
+  result: VisionCheckResult;
+  expectedProductId?: number | null;
+  predictedLabel?: string | null;
+  confidence?: number | null;
+  modelVersion?: string | null;
+  orderStatus?: OrderStatus | null;
+  orderVersion?: number | null;
+  reason?: string | null;
+}
+
+export interface VisionCheckInput {
+  image: Blob;
+  version: number;
+  mode: VisionCheckMode;
+}
+
+export const checkVision = async (orderId: number, input: VisionCheckInput): Promise<VisionCheckResponse> =>
+  http.post<VisionCheckResponse>(`${P}/${orderId}/vision-check`, (() => {
+    const form = new FormData();
+    form.append('image', input.image, 'vision-check.jpg');
+    form.append('version', String(input.version));
+    form.append('mode', input.mode);
+    return form;
+  })());
+
 // ── Đặt hàng QR (spec: POST /orders) ──────────────────────────────────
 const MONEY_KEYS = new Set([
   'subTotal', 'itemDiscountAmount', 'voucherDiscountAmount', 'deliveryFee', 'vatAmount', 'finalAmount',

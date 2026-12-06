@@ -6,7 +6,7 @@ import type {
 } from '@/shared/types';
 import { BRANCH_ID, db, findVariant, isSellable, nowNaive } from '../db';
 import { DELIVERY_FEE } from '../fixtures';
-import { fail, guarded, readJson, requireAuth, url } from '../utils';
+import { fail, guarded, guardedV1, ok, readJson, requireAuth, url } from '../utils';
 import { accountFromRequest } from './identity';
 import { evaluateVoucher } from './voucher';
 
@@ -65,6 +65,58 @@ export function buildItem(line: OrderLineInput, branchId: number, orderId: numbe
 }
 
 export const orderHandlers = [
+  // Vision fixture for FE week 1–2; replace with the TV2 integration endpoint response.
+  http.post(
+    url('/orders/:id/vision-check'),
+    guardedV1(async ({ request }) => {
+      requireAuth(request);
+      const form = await request.formData();
+      const image = form.get('image');
+      const version = Number(form.get('version'));
+      const mode = String(form.get('mode'));
+      if (!(image instanceof File) || image.size === 0) {
+        return fail(400, 'INVALID_IMAGE', 'Ảnh không hợp lệ.');
+      }
+      if (!Number.isInteger(version) || version < 1) {
+        return fail(400, 'VALIDATION_ERROR', 'Thiếu version đơn.');
+      }
+      if (mode !== 'preview' && mode !== 'auto') {
+        return fail(400, 'VALIDATION_ERROR', 'mode phải là preview hoặc auto.');
+      }
+      if (image.size > 5 * 1024 * 1024) {
+        return fail(413, 'IMAGE_TOO_LARGE', 'Ảnh vượt quá 5 MB.');
+      }
+      return ok({
+        result: 'pass',
+        expectedProductId: 42,
+        predictedLabel: 'matcha_latte',
+        confidence: 0.94,
+        modelVersion: 'fixture-v1',
+        orderStatus: mode === 'auto' ? 'Ready' : 'Preparing',
+        orderVersion: mode === 'auto' ? version + 1 : version,
+      });
+    }),
+  ),
+  http.post(
+    url('/orders-svc/orders/:id/vision-check'),
+    guarded(async ({ request }) => {
+      requireAuth(request);
+      const form = await request.formData();
+      const image = form.get('image');
+      if (!(image instanceof File) || image.size === 0) {
+        return fail(400, 'VALIDATION_ERROR', 'Ảnh không hợp lệ.');
+      }
+      return HttpResponse.json({
+        result: 'pass',
+        expected_product_id: 42,
+        predicted_label: 'matcha_latte',
+        confidence: 0.94,
+        model_version: 'fixture-v1',
+        order_status: 'Preparing',
+        order_version: Number(form.get('version')),
+      });
+    }),
+  ),
   // POST /orders-svc/orders
   http.post(
     url('/orders-svc/orders'),
