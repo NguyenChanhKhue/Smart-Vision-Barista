@@ -32,6 +32,10 @@ backend/logs/
 
 # Local ML artifacts (model binaries are generated from the current snapshot)
 ai-service/artifacts/
+/ai-service/datasets/drinks/
+/ai-service/samples/drink.png
+/ai-service/yolo11n-cls.pt
+/runs/
 
 # Test Scripts & Postman Collections & Tools (excluded from repository)
 *.ps1
