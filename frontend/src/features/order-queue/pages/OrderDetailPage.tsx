@@ -15,6 +15,8 @@ import { useCurrentCashierShift } from '@/features/cashier/hooks/useCashier';
 import { InvoicePanel } from '@/features/cashier/components/InvoicePanel';
 import { OrderDeliveryInfo } from '@/features/orders/components/OrderDeliveryInfo';
 import { deliveryInfoFromOrder } from '@/features/orders/components/deliveryInfo';
+import { DrinkCheck } from '../components/DrinkCheck';
+import { drinkClassForProduct } from '../drink-vision';
 import { useChangeOrderStatus, useOrder } from '../hooks/useOrders';
 import { advanceLabel, cancelTarget, nextAdvanceStatus, STATUS_LABEL, timeLabel, whereLabel } from '../status';
 
@@ -40,7 +42,7 @@ export default function OrderDetailPage() {
       </div>
     );
   }
-  return <OrderDetailView order={query.data} refetchOrder={() => void query.refetch()} />;
+  return <OrderDetailView key={query.data.id} order={query.data} refetchOrder={() => void query.refetch()} />;
 }
 
 function NotFound() {
@@ -75,6 +77,7 @@ function OrderDetailView({ order, refetchOrder }: { order: OrderDetail; refetchO
         order.status === 'Shipping' ||
         order.status === 'Served';
   const next = canAdvance ? nextAdvanceStatus(order) : null;
+  const canCheckDrink = order.status === 'Preparing' || order.status === 'Ready';
   const label = advanceLabel(order);
   const cancelTo = workRole === 'waiter' ? cancelTarget(order) : null;
   const error = mutation.error ? (isApiError(mutation.error) ? mutation.error.message : 'Không cập nhật được đơn.') : null;
@@ -201,19 +204,23 @@ function OrderDetailView({ order, refetchOrder }: { order: OrderDetail; refetchO
 
           <h3 className="mb-2 mt-5 border-t border-gray-100 pt-4 text-caption font-semibold uppercase text-gray-500">Danh sách món đã đặt</h3>
           <ul className="space-y-3">
-            {order.items.map((i) => (
-              <li key={i.id}>
-                <div className="flex justify-between gap-2 font-medium">
-                  <span>
-                    {i.quantity}x {i.productName}
-                  </span>
-                  {workRole === 'waiter' && <span>{formatVnd(i.lineTotal)}</span>}
-                </div>
-                <p className="text-caption text-gray-500">
-                  {[i.variantName !== 'Standard' ? `Size: ${i.variantName}` : null, ...i.options.map((o) => o.optionName), i.note].filter(Boolean).join(' • ')}
-                </p>
-              </li>
-            ))}
+            {order.items.map((i) => {
+              const drinkClass = canCheckDrink ? drinkClassForProduct(i.productName) : undefined;
+              return (
+                <li key={i.id}>
+                  <div className="flex justify-between gap-2 font-medium">
+                    <span>
+                      {i.quantity}x {i.productName}
+                    </span>
+                    {workRole === 'waiter' && <span>{formatVnd(i.lineTotal)}</span>}
+                  </div>
+                  <p className="text-caption text-gray-500">
+                    {[i.variantName !== 'Standard' ? `Size: ${i.variantName}` : null, ...i.options.map((o) => o.optionName), i.note].filter(Boolean).join(' • ')}
+                  </p>
+                  {drinkClass && <DrinkCheck key={i.productName} expected={drinkClass} productName={i.productName} />}
+                </li>
+              );
+            })}
           </ul>
           {order.note && order.fulfillmentType !== 'Delivery' && (
             <p className="mt-3 flex gap-2 rounded-md border border-warning/40 bg-warning-soft p-2 text-caption text-warning-strong">

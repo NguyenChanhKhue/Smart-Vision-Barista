@@ -1,4 +1,5 @@
 .venv/
+.venv-vision/
 __pycache__/
 **/__pycache__/
 *.pyc
@@ -8,7 +9,11 @@ __pycache__/
 .pytest_cache/
 chroma_db/
 data/
+datasets/
+samples/
 models/
+*.pt
+*.pth
 notebooks/
 frontend-test-chatbot/node_modules/
 frontend-test-chatbot/dist/

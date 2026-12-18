@@ -1,0 +1,9 @@
+fastapi==0.168.1
+starlette==1.10.0
+uvicorn==0.58.0
+python-multipart==0.0.34
+torch
+torchvision
+numpy
+opencv-python
+Pillow

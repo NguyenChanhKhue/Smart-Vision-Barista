@@ -1,0 +1,30 @@
+name: smart-barista-vision
+
+services:
+  vision:
+    image: smart-barista-vision:local
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile.vision
+    environment:
+      MODEL_PATH: /weights/model.pth
+      DEVICE: cpu
+      IMAGE_SIZE: "224"
+      CONFIDENCE_THRESHOLD: "${VISION_CONFIDENCE_THRESHOLD:-0.8}"
+      MAX_FILE_SIZE_MB: "${VISION_MAX_FILE_SIZE_MB:-5}"
+    ports:
+      - "127.0.0.1:${VISION_PORT:-8001}:8000"
+    volumes:
+      - type: bind
+        source: ${VISION_MODEL_PATH:-./runs/yolo_lab/train_manual/finetune_deploy_20261216_190053/best_manual.pth}
+        target: /weights/model.pth
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped

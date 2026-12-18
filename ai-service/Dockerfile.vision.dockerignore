@@ -1,0 +1,8 @@
+**
+!models/
+!models/*.py
+!src/
+!src/app/
+!src/app/vision/
+!src/app/vision/*.py
+!src/app/vision/requirements.txt

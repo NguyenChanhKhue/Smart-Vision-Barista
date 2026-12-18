@@ -150,6 +150,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/ai-service/, ''),
       },
+      '^/vision/predict$': {
+        target: process.env.VITE_VISION_PROXY_TARGET ?? 'http://127.0.0.1:8001',
+        changeOrigin: true,
+        rewrite: () => '/predict',
+      },
       // Chat Service route in API Gateway: /api/v1/chat/**.
       '/chat': {
         target: process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080',

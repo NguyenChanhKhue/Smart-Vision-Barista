@@ -3,9 +3,10 @@ set -e
 
 export API_PROXY_TARGET="${API_PROXY_TARGET:-http://host.docker.internal:8080}"
 export AI_PROXY_TARGET="${AI_PROXY_TARGET:-http://host.docker.internal:8000}"
+export VISION_PROXY_TARGET="${VISION_PROXY_TARGET:-http://host.docker.internal:8001}"
 
 # Substitute environment variables into Nginx configuration
-envsubst '${API_PROXY_TARGET} ${AI_PROXY_TARGET}' < /etc/nginx/default.conf.template > /etc/nginx/conf.d/default.conf
+envsubst '${API_PROXY_TARGET} ${AI_PROXY_TARGET} ${VISION_PROXY_TARGET}' < /etc/nginx/default.conf.template > /etc/nginx/conf.d/default.conf
 
 # Generate runtime config for the browser
 USE_MOCK_VAL="${VITE_USE_MOCK:-false}"
