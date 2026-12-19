@@ -1,6 +1,6 @@
 
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  content: ['./vision.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
