@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barista Vision · KNN Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/lab.css">
+  <script src="/static/lab.js" defer></script>
+</head>
+<body>
+{% macro icon(id) -%}<svg class="icon" aria-hidden="true"><use href="#icon-{{id}}"/></svg>{%- endmacro %}
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+{% for key, d in {
+'focus':'M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M7 10h9v4a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3zM16 10h1a2 2 0 0 1 0 4h-1M10 6v1m3-1v1',
+'scan':'M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20',
+'history':'M3 5v5h5M3.5 10A9 9 0 1 1 5 18M12 7v5l3 2',
+'help':'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12.3 12 14m0 3h.01',
+'upload':'M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+'camera':'M3 7h4l2-3h6l2 3h4q1 0 1 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 1-2M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+'photo':'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M3 17l5-5 4 4 5-6 4 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0',
+'down':'m6 9 6 6 6-6','close':'M6 6l12 12M6 18 18 6','check':'m5 12 4 4L19 6',
+'zoom':'M3 9V3h6m6 0h6v6m0 6v6h-6M3 15v6h6',
+'info':'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.2',
+'time':'M21 13a9 9 0 1 1-18 0 9 9 0 0 1 18 0M10 1h4m-2 3V1m0 7v5l3 2M19 6l2-2',
+'ruler':'m3 15 12-12 6 6L9 21zM7 11l2 2m1-5 2 2m1-5 2 2',
+'model':'m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5',
+'settings':'M3 6h5m4 0h9M3 18h9m4 0h5M3 12h11m4 0h3M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0'
+}.items() %}<symbol id="icon-{{key}}" viewBox="0 0 24 24"><path d="{{d}}"/></symbol>{% endfor %}
+</svg>
+<header><div class="wrap bar">
+  <div class="brand"><span>{{icon('focus')}}</span>Barista Vision <small>LAB</small></div>
+  <nav aria-label="Điều hướng">
+    {% if model.spatial %}<a class="counter-link" href="/orders">Quầy pha chế</a>{% endif %}
+    <a class="counter-link" href="/">Quét tự động</a>
+    <button id="tester" class="active">{{icon('scan')}} V2</button>
+    <button id="past">{{icon('history')}} Lịch sử</button>
+  </nav>
+  <button class="online" data-open="config" title="Cấu hình mô hình"><i></i>KNN {{'V2' if model.spatial else 'V1'}} {{icon('settings')}}</button>
+</div></header>
+<main class="wrap">
+  <div id="workspace">
+    <div class="intro">
+      <div><h1>Kiểm tra đồ uống</h1><p>Chọn món cần kiểm tra và đưa ảnh vào để đối chiếu với dự đoán của KNN.</p></div>
+      <button data-open="guide" class="subtle">{{icon('help')}} Hướng dẫn</button>
+    </div>
+    <div class="grid">
+      <section class="panel input">
+        <div class="line"><h2>Ảnh đầu vào</h2>
+          <button class="subtle" data-open="examples">{{icon('photo')}} Ảnh mẫu {{icon('down')}}</button>
+        </div>
+        <div id="frame">
+          <img id="backdrop" alt=""><img id="preview" alt="Ảnh đồ uống đang kiểm tra">
+          <div class="corners"></div><span id="source"></span>
+          <button id="expand" title="Xem ảnh đầy đủ" aria-label="Xem ảnh đầy đủ">{{icon('zoom')}}</button>
+          <div id="loading" hidden>Đang phân tích…</div>
+        </div>
+        <div class="actions"><button class="primary" id="choose">{{icon('upload')}} Tải ảnh lên</button>
+          <button class="outline" id="openCamera">{{icon('camera')}} Chụp ảnh</button></div>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <input type="file" id="captureFile" accept="image/*" capture="environment" hidden>
+        <small class="hint">Kéo thả ảnh vào khung hoặc chọn tệp JPG, PNG, WebP · Tối đa 12 MB</small>
+      </section>
+      <section class="panel output">
+        <h2 id="expectedTitle">Món cần kiểm tra</h2>
+        <div class="choices" role="group" aria-labelledby="expectedTitle">
+        {% for key, name in names.items() %}
+          <button class="choice {{key}}" data-key="{{key}}" aria-pressed="{{'true' if loop.first else 'false'}}">
+            <svg class="cup" viewBox="0 0 60 60" aria-hidden="true">
+              <ellipse cx="30" cy="54" rx="17" ry="3" fill="#483321" opacity=".1"/>
+              <path d="M33 30 39 6l8-3" stroke="#453932" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M12 15h36l-5 36q-1 5-26 1z" fill="#fff9ef" stroke="#9b795f" stroke-width="1.4"/>
+              <path d="M14 21q10-4 18 0t14-1l-4 30q-10 4-24 0z" fill="var(--drink)"/>
+              <path d="M14 21q8-5 15-1t17-1l-1 10q-5-3-10 1t-19-1z" fill="var(--top)"/>
+              <path d="M19 20l7-2 2 7-7 2zm12 6 7-3 2 6-7 3z" fill="white" opacity=".48"/>
+              {% if loop.last %}<path d="M43 23a10 10 0 0 0-10-13 10 10 0 0 0 10 13Z" fill="#ffca4b" stroke="#ed762e" stroke-width="2"/><path d="M32 16q-10 1-12-8 9-1 12 8" fill="#648549"/>{% endif %}
+              <path d="m19 33 2 13" stroke="white" opacity=".55" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M11 15h38" stroke="#73553f" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            {{name}} <span class="selected">{{icon('check')}}</span>
+          </button>
+        {% endfor %}
+        </div>
+        <div id="verdict" aria-live="polite">
+          <div class="line"><h2>Kết quả nhận diện</h2><span class="badge" id="status"></span></div>
+          <div id="prediction">—</div><p id="explanation"></p>
+          <div class="metrics">
+            <div>{{icon('ruler')}} Khoảng cách <strong id="distance">—</strong></div>
+            <div>{{icon('time')}} Thời gian <strong id="duration">—</strong></div>
+            <div>{{icon('model')}} Số phiếu <strong id="votes">—</strong></div>
+          </div>
+        </div>
+        <div class="notice">{{icon('info')}}<span id="note"></span></div>
+      </section>
+    </div>
+    <section class="panel detail">
+      <div class="tabs">
+        <button class="active" id="nearTab">Mẫu gần nhất</button><button id="colorTab">Phân bố màu HSV</button>
+        <span>{{counts.values()|sum}} ảnh huấn luyện</span>
+      </div>
+      <div id="nearPanel"><div id="neighbors"></div><p id="nearHint"></p></div>
+      <div id="colorPanel" hidden><img id="hsv" alt="Ba kênh H S V hiển thị theo các kênh đỏ, lục, lam">
+        <div id="chart"></div><p>Ảnh 224 × 224 hiển thị H, S, V lần lượt dưới dạng đỏ, lục, lam. Biểu đồ mô tả {{'vùng thân ly trước khi lấy căn bậc hai' if model.spatial else 'toàn ảnh'}}. Mỗi kênh có tổng bằng 1.</p>
+      </div>
+    </section>
+  </div>
+  <section id="history" hidden>
+    <div class="intro"><div><h1>Lịch sử kiểm thử</h1><p>20 kết quả gần nhất trong tab này. Tải lại trang để xóa lịch sử.</p></div>
+    <button class="outline" id="clear">Xóa lịch sử</button></div>
+    <div class="panel" id="log"></div>
+  </section>
+</main>
+<dialog id="guide"><div class="line"><h2>Cách kiểm tra</h2><button class="close" aria-label="Đóng">{{icon('close')}}</button></div>
+  <ol><li>Chọn món bạn cần đối chiếu.</li><li>Tải ảnh lên, chụp một ly hoặc chọn ảnh mẫu từ tập validation. Ảnh được phân tích tự động trên máy này.</li>
+  <li>So sánh dự đoán với món đã chọn. Bạn có thể đổi món để đối chiếu lại chính ảnh đang xem.</li>
+  <li>Bấm vào từng mẫu gần nhất để phóng to. Khoảng cách Euclid càng nhỏ, phân bố màu càng giống nhau.</li></ol>
+  <p>Chỉ kiểm tra loại đồ uống. Ảnh ngoài ba món vẫn có thể bị nhận nhầm. Không lưu ảnh bạn gửi lên vào bộ dữ liệu.</p>
+</dialog>
+<dialog id="examples"><div class="line"><h2>Chọn ảnh mẫu</h2><button class="close" aria-label="Đóng">{{icon('close')}}</button></div>
+  <p>Ảnh từ tập validation. Món cần kiểm tra vẫn giữ nguyên.</p>
+  <div class="samples">{% for key,name in names.items() %}<button data-sample="{{key}}"><img src="/sample/{{key}}" alt="">{{name}}</button>{% endfor %}</div>
+</dialog>
+<dialog id="config"><div class="line"><h2>Mô hình {{model.config.version}}</h2><button class="close" aria-label="Đóng">{{icon('close')}}</button></div>
+  <p>HSV · {{model.dimension}} đặc trưng · K = {{k}} · Khoảng cách Euclid</p>
+  {% if model.spatial %}<p>Hai vùng màu ở thân và nửa dưới ly. Mỗi nguồn ảnh có tối đa một phiếu. Chỉ tự đối chiếu khi mọi phiếu đồng thuận, ảnh đủ rõ và khoảng cách ≤ {{model.limit|round(4)}}.</p>{% endif %}
+  {% for key,name in names.items() %}<div class="line count">{{name}} <strong>{{counts[key]}} ảnh</strong></div>{% endfor %}
+  <form id="settings"><label for="limit">Ngưỡng khoảng cách thử nghiệm</label>
+    <input id="limit" type="number" step="any" min="0" max="4" placeholder="Để trống dùng mặc định">
+    <p>Ngưỡng thử nghiệm chỉ áp dụng ở trang kiểm thử. Quầy pha chế luôn dùng cấu hình đã lưu.</p>
+    <button class="primary">Áp dụng</button>
+  </form>
+</dialog>
+<dialog id="cameraDialog"><div class="line"><h2>Chụp ảnh</h2><button class="close" aria-label="Đóng">{{icon('close')}}</button></div>
+  <video id="video" autoplay muted playsinline></video><p id="cameraInfo"></p>
+  <button id="snap" class="primary" disabled>{{icon('camera')}} Chụp và phân tích</button>
+  <button class="outline" id="fallback">Chọn ảnh từ thiết bị</button>
+</dialog>
+<dialog id="lightbox"><div class="line"><h2 id="caption"></h2><button class="close" aria-label="Đóng">{{icon('close')}}</button></div><img alt="" id="large"></dialog>
+<div id="error" role="alert" hidden></div>
+</body></html>

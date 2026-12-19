@@ -1,0 +1,52 @@
+.bar{justify-content:space-between}
+.bench{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:20px}
+#tickets{display:grid;gap:10px;margin-top:16px;overflow:auto;max-height:56vh}
+.ticket{display:grid;justify-content:stretch;text-align:left;gap:5px;padding:14px;border:1px solid var(--line);border-radius:12px}
+.ticket[aria-pressed=true]{border-color:var(--accent);background:var(--peach)}
+.ticket small{color:var(--muted);font-weight:400;font-size:13px}
+.ticket .line{gap:22px}.ticket .badge{font-size:12px;padding:3px 9px}
+#progress,.subtle{color:var(--muted);font-size:13px}
+#empty{text-align:center;padding:32px 0}
+#empty p{margin:6px auto 0;max-width:300px}
+.drinkLine{display:flex;align-items:center;justify-content:space-between;margin:22px 0 8px}
+.drinkLine strong{font-size:30px;letter-spacing:-.8px}
+.drinkLine button{color:var(--accent)}
+#photo{display:block;object-fit:contain;width:100%;height:280px;background:#f6f4f0;border-radius:14px;margin-top:16px}
+.actions{margin-top:20px}
+#check{margin-top:12px;background:var(--green);width:100%}
+#outcome,#errorBox{padding:16px;border-radius:12px;margin:15px 0;font-size:15px}
+#outcome small{display:block;margin-top:6px}
+#errorBox{background:#ffe9e6;color:#aa2b20}
+#items{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+#items span{font-size:13px;border-radius:7px;padding:5px 10px;border:1px solid var(--line)}
+#items .active{border-color:var(--accent);color:var(--accent)}
+.recent{margin:20px 0 36px}
+#log{margin-top:10px}
+.quantity{padding:14px 0;border-top:1px solid var(--line)}
+.quantity img{width:46px;height:52px;border-radius:9px;object-fit:cover}
+.quantity strong{flex:1;font-size:14px}
+.quantity button{border-radius:50%;width:34px;height:34px;background:#f7f7f3;font-size:19px}
+.quantity output{min-width:20px;text-align:center}
+.roi{position:relative;margin:auto;width:fit-content}
+.roi img{display:block;max-height:58vh;max-width:100%;border-radius:12px}
+.roi span{position:absolute;inset:25% 25% 15%;border:2px dashed white;border-radius:6px;box-shadow:0 0 0 1px #4536214d}
+.roi span:last-child{inset:50% 30% 20%;border:2px solid #ffd253;background:#ffd25330}
+@media(max-width:790px){
+  .wrap.bar{display:flex;padding:14px 0}.counter-link{font-size:13px}
+  .intro{align-items:center;flex-wrap:wrap}.intro p{display:none}.intro h1{font-size:23px}
+  .intro button{padding:0 12px;font-size:14px;height:42px}
+  .bench{grid-template-columns:100%;gap:12px}
+  #tickets{display:flex;margin-top:10px}.ticket{min-width:195px;padding:10px 12px}
+  .ticket small{white-space:nowrap;max-width:185px;overflow:hidden;text-overflow:ellipsis}
+  #photo{height:220px}.quantity{gap:7px}.quantity img{width:36px;height:44px}
+  .drinkLine{margin-top:12px}.drinkLine strong{font-size:26px}
+  .actions{gap:8px}.recent{margin-top:12px}
+  #log thead{display:none}
+  #log tr{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:5px 12px;border-bottom:1px solid var(--line);padding:10px 0}
+  #log td{border:none;padding:0;font-size:13px}
+  #log td:nth-child(3)::before{content:"Ly "}
+  #log td:nth-child(4),#log td:nth-child(5){grid-column:1/-1}
+  #log td:nth-child(4)::before{content:"Đặt · ";color:var(--muted)}
+  #log td:nth-child(5)::before{content:"KNN · ";color:var(--muted)}
+  #log td:last-child{grid-area:1/4}
+}

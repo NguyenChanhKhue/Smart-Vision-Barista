@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quầy pha chế · Barista Vision</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/lab.css">
+  <link rel="stylesheet" href="/static/orders.css">
+  <script src="/static/orders.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 10h9v4a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3zM16 10a2 2 0 0 1 0 4M10 6v1m3-1v1"/></svg></span>Barista Vision <small>DEMO</small></div>
+  <a class="counter-link" href="/">Quét tự động ↗</a>
+</div></header>
+<main class="wrap">
+  <div class="intro"><div><h1>Quầy pha chế</h1><p>Kiểm tra từng ly trước khi giao đơn.</p></div>
+    <button class="primary" id="new">＋ Nhận đơn</button></div>
+  <p id="errorBox" role="alert" hidden></p>
+  <div class="bench">
+    <section class="panel queue">
+      <div class="line"><h2>Đơn hàng</h2><button id="refresh" class="subtle">Làm mới</button></div>
+      <div id="tickets"></div>
+    </section>
+    <section class="panel station">
+      <div class="line"><h2 id="ticket">Chưa có đơn</h2><span id="progress"></span></div>
+      <div id="outcome" role="status" hidden></div>
+      <div id="empty">
+        <svg viewBox="0 0 120 120" width="112" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <circle cx="60" cy="60" r="58" fill="#fff5ed" stroke="none"/>
+          <path d="M28 40V28h12m40 0h12v12M28 80v12h12m40 0h12V80"/>
+          <path d="M41 45h38l-4 38H45Z" fill="white"/><path d="M45 57q7-5 15 0t15 0l-3 23H48Z" fill="#eaa674" stroke="none"/>
+          <path d="M63 44l4-12 9-5M38 44h44"/>
+        </svg>
+        <h2>Nhận đơn đầu tiên</h2><p>Chọn món và số ly để bắt đầu kiểm tra bằng camera.</p>
+      </div>
+      <div id="capture" hidden>
+        <div class="drinkLine"><div><p>Món cần pha</p><strong id="drink"></strong></div>
+        <button id="example" class="subtle">Cách đặt ly</button></div>
+        <p>Chụp một ly ở giữa khung hình, thấy rõ thân và đáy ly. Để ly chiếm gần hết chiều cao ảnh.</p>
+        <img id="photo" hidden alt="Ảnh vừa chụp">
+        <div class="actions">
+          <button class="primary" id="shoot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 1-2M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg>Chụp ảnh</button>
+          <button class="outline" id="upload">Tải ảnh lên</button>
+        </div>
+        <input hidden id="camera" type="file" accept="image/*" capture="environment">
+        <input hidden id="file" type="file" accept="image/jpeg,image/png,image/webp">
+        <button class="primary" id="check" hidden>Đã thấy rõ một ly · Kiểm tra</button>
+      </div>
+      <div id="items"></div>
+    </section>
+  </div>
+  <section class="panel recent"><h2>Lịch sử đối chiếu</h2><div id="log"></div></section>
+</main>
+<dialog id="composer">
+  <div class="line"><h2>Nhận đơn mới</h2><button class="close" aria-label="Đóng">✕</button></div>
+  <p>Chọn số ly cho từng món. Mỗi đơn tối đa 20 ly.</p>
+  <form id="create">
+    {% for key,name in names.items() %}
+    <div class="line quantity" data-key="{{key}}" data-name="{{name}}">
+      <img src="/sample/{{key}}" alt=""><strong>{{name}}</strong>
+      <button type="button" aria-label="Bớt {{name}}">−</button><output>0</output><button type="button" aria-label="Thêm {{name}}">+</button>
+    </div>
+    {% endfor %}
+    <button class="primary" id="submit" disabled>Nhận đơn</button>
+  </form>
+</dialog>
+<dialog id="guide"><div class="line"><h2>Đặt ly giữa khung hình</h2><button class="close" aria-label="Đóng">✕</button></div>
+  <p>Đặt một ly trước máy ảnh, giữ trọn miệng và đáy ly. Hệ thống tự tìm và cắt vùng ly.</p>
+  <div class="roi"><img id="sample" alt="Hướng dẫn căn khung ly"></div>
+</dialog>
+</body>
+</html>
