@@ -1,52 +1,16 @@
-# Java / Maven
-backend/target/
-backend/**/target/
-target/
-*.class
-
-# Python
-**/__pycache__/
+__pycache__/
 *.py[cod]
-
-# Node / frontend
-**/node_modules/
-**/dist/
-frontend/.env*
-!frontend/.env.example
-
-# IDE
-.idea/
-*.iml
+.venv/
+node_modules/
+dist/
 .vscode/
-
-# Environment
+.idea/
 .env
-
 .env.*
-!.env.example
-
-
-# Logs
-backend/logs/
 *.log
-
-# Local ML artifacts (model binaries are generated from the current snapshot)
-ai-service/artifacts/
-/ai-service/datasets/drinks/
-/ai-service/samples/drink.png
-/ai-service/yolo11n-cls.pt
-/runs/
-
-# Test Scripts & Postman Collections & Tools (excluded from repository)
-*.ps1
-*.sh
-*.postman_collection.json
-backend/tools/
-**/tools/
-# Whitelist Docker scripts in backend
-!backend/build-docker.ps1
-!backend/build-docker.sh
-!backend/push-docker.ps1
-!backend/push-docker.sh
-!frontend/publish-docker.ps1
-!frontend/docker-entrypoint.sh
+*.sqlite*
+*.tsbuildinfo
+.DS_Store
+/real-world-test/
+/comparison-results/
+/knn-lab/report/
