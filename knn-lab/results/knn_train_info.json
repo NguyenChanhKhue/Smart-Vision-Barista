@@ -1,0 +1,67 @@
+{
+  "selected_k": 1,
+  "criterion": "max val macro_f1, then min k",
+  "train_id": "1d9d317c1b69ba68b5215b242792f8a6adeb581d2b976d4f0c284cd2cae4ba17",
+  "config": {
+    "version": "hsv-v1",
+    "labels": [
+      "bac_xiu",
+      "ca_phe_den",
+      "tra_dao"
+    ],
+    "dimension": 50,
+    "size": [
+      224,
+      224
+    ],
+    "bins": [
+      18,
+      16,
+      16
+    ],
+    "upper": [
+      180,
+      256,
+      256
+    ],
+    "normalization": "L1-per-channel",
+    "roi": "full-input"
+  },
+  "train_counts": {
+    "bac_xiu": 48,
+    "ca_phe_den": 81,
+    "tra_dao": 15
+  },
+  "val_counts": {
+    "bac_xiu": 12,
+    "ca_phe_den": 15,
+    "tra_dao": 3
+  },
+  "validation": [
+    {
+      "k": 1,
+      "accuracy": 0.7,
+      "macro_f1": 0.7727910238429173
+    },
+    {
+      "k": 3,
+      "accuracy": 0.5333333333333333,
+      "macro_f1": 0.5756335282651072
+    },
+    {
+      "k": 5,
+      "accuracy": 0.5666666666666667,
+      "macro_f1": 0.6095238095238096
+    },
+    {
+      "k": 7,
+      "accuracy": 0.6,
+      "macro_f1": 0.6292397660818714
+    },
+    {
+      "k": 9,
+      "accuracy": 0.5666666666666667,
+      "macro_f1": 0.593993993993994
+    }
+  ]
+}

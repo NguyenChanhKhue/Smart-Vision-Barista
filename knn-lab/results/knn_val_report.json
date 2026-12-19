@@ -1,0 +1,48 @@
+{
+  "split": "val",
+  "k": 1,
+  "train_id": "1d9d317c1b69ba68b5215b242792f8a6adeb581d2b976d4f0c284cd2cae4ba17",
+  "checkpoint_sha256": "f0d8420780d79a69b0f9f796151cd142f698b66d92aca31a4033795dd792f944",
+  "manifest_sha256": "2f8affeb5b3b15e3adf86a24780d9e6cb268d457489ab05f9b8f628b5354cc0c",
+  "accuracy": 0.7,
+  "macro_f1": 0.7727910238429173,
+  "labels": [
+    "bac_xiu",
+    "ca_phe_den",
+    "tra_dao"
+  ],
+  "confusion_matrix": [
+    [
+      7,
+      5,
+      0
+    ],
+    [
+      4,
+      11,
+      0
+    ],
+    [
+      0,
+      0,
+      3
+    ]
+  ],
+  "per_class": {
+    "bac_xiu": {
+      "precision": 0.6363636363636364,
+      "recall": 0.5833333333333334,
+      "f1": 0.6086956521739131
+    },
+    "ca_phe_den": {
+      "precision": 0.6875,
+      "recall": 0.7333333333333333,
+      "f1": 0.7096774193548387
+    },
+    "tra_dao": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  }
+}
