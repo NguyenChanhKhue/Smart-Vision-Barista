@@ -1,0 +1,14 @@
+/train/
+/dataset/**/*
+!/dataset/**/
+!/dataset/**/.gitkeep
+/models/*
+!/models/.gitkeep
+!/models/nanodet.onnx
+!/models/nanodet.LICENSE
+/.venv/
+/.pytest_cache/
+**/.ipynb_checkpoints/
+/tmp/
+/instance/
+/static/vision-ui/
